@@ -247,7 +247,7 @@ function Host(el,net,opt){
   const nm=el.querySelector('[data-names]');if(nm)nm.onclick=()=>names(el,S.who,w=>{S.who=w;setP(w);S.pl={};commit()});
   const k=S.key+S.ph;b.onclick=()=>{if(k===S.key+S.ph)next()};
  }
- draw();push();setInterval(push,3000);
+ save();draw();push();setInterval(push,3000);
 }
 
 /* ---------- الجوال ---------- */
@@ -323,7 +323,7 @@ async function relayNet(room,isHost){
  const base='fn/'+Array.from(h.slice(0,12),b=>b.toString(16).padStart(2,'0')).join('')+'/',mine=base+(isHost?'h':'p'),theirs=base+(isHost?'p':'h');
  const key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',enc.encode('key:'+room)),'AES-GCM',false,['encrypt','decrypt']);
  const F=[];let kicked=Date.now();
- const cs=(LOCAL?['ws://127.0.0.1:9001/mqtt']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']).map(u=>{
+ const cs=(LOCAL?['ws://127.0.0.1:9001/mqtt']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io/mqtt']).map(u=>{
   const c=mqtt.connect(u,{clientId:'fn'+Math.random().toString(36).slice(2,14),keepalive:20,reconnectPeriod:2500,connectTimeout:9000,queueQoSZero:false});
   c.on('connect',()=>c.subscribe(theirs));c.on('error',()=>{});
   c.on('message',async(t,b)=>{try{const m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));F.forEach(f=>f(m))}catch{}});
