@@ -164,7 +164,7 @@ function names(el,who,done){
 function Host(el,net,opt){
  let S=opt.state||fresh(opt.room,null,opt.who);setP(S.who);
  const save=()=>opt.demo||ls.set('host2',S);
- const push=()=>net.send({t:'state',s:S});
+ const push=()=>net.send({t:'state',ts:Date.now(),s:S});
  const go=(ph,r=0)=>{S.ph=ph;S.r=r;S.key=ph+r;S.ans={};S.gain={}};
  const pull=(k,n)=>{let left=POOL[k].map((_,i)=>i).filter(i=>!S.used[k].includes(i));if(left.length<n){S.used[k]=[];left=POOL[k].map((_,i)=>i)}const out=shuf(left).slice(0,n);S.used[k].push(...out);return out};
  const pts=(id,n)=>{S.gain[id]=(S.gain[id]||0)+n;S.pl[id].s+=n};
@@ -252,10 +252,10 @@ function Host(el,net,opt){
 
 /* ---------- الجوال ---------- */
 function Phone(el,net,opt){
- let me=opt.me||null,S=null,sig='',last=Date.now(),t0=0,armed='',lost=false;
+ let me=opt.me||null,S=null,sig='',last=Date.now(),t0=0,armed='',lost=false,seen=0;
  const dev=opt.dev,out=new Map();
  const say=(k,m)=>{m={...m,p:me,dev};out.set(k,m);net.send(m);paint()};
- net.on(m=>{if(m?.t!=='state'||!m.s?.pl)return;S=m.s;setP(S.who);last=Date.now();
+ net.on(m=>{if(m?.t!=='state'||!m.s?.pl||m.ts<seen)return;seen=m.ts;S=m.s;setP(S.who);last=Date.now();
   out.forEach((m,k)=>{if(m.t==='join'?S.pl[m.p]?.dev===dev:(m.k!==S.key||S.ans[m.p]!=null))out.delete(k)});
   if(me&&S.pl[me]?.dev!==dev&&!out.has('join')){if(by(me)&&!S.pl[me])say('join',{t:'join'});else{me=null;opt.keep?.(null)}}
   paint()});
@@ -303,7 +303,7 @@ function Phone(el,net,opt){
 /* ---------- الاتصال ---------- */
 function bus(){const L=[];return()=>{const id=L.push([])-1;return{on:f=>L[id].push(f),send:m=>{const s=JSON.stringify(m);L.forEach((a,i)=>i!==id&&a.forEach(f=>setTimeout(()=>f(JSON.parse(s)),20)))}}}}
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
-async function liveNet(room,isHost){
+async function peerNet(room,isHost){
  await script('peerjs.min.js');
  const cfg=LOCAL?{host:'127.0.0.1',port:9000,path:'/'}:{},hid='famnight-'+room,F=[],C=new Set();let peer,conn=null,busy=0;
  const hear=d=>{let m;try{m=JSON.parse(d)}catch{return}F.forEach(f=>f(m))};
@@ -316,6 +316,25 @@ async function liveNet(room,isHost){
  make();
  return{on:f=>F.push(f),kick:()=>{if(peer.destroyed)make();else dial()},send:m=>{const d=JSON.stringify(m);if(isHost)C.forEach(c=>c.open&&c.send(d));else if(conn?.open)conn.send(d);else dial()}}}
 
+
+async function relayNet(room,isHost){
+ await script('mqtt.min.js');
+ const enc=new TextEncoder(),h=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('topic:'+room)));
+ const base='fn/'+Array.from(h.slice(0,12),b=>b.toString(16).padStart(2,'0')).join('')+'/',mine=base+(isHost?'h':'p'),theirs=base+(isHost?'p':'h');
+ const key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',enc.encode('key:'+room)),'AES-GCM',false,['encrypt','decrypt']);
+ const F=[];let kicked=Date.now();
+ const cs=(LOCAL?['ws://127.0.0.1:9001/mqtt']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']).map(u=>{
+  const c=mqtt.connect(u,{clientId:'fn'+Math.random().toString(36).slice(2,14),keepalive:20,reconnectPeriod:2500,connectTimeout:9000,queueQoSZero:false});
+  c.on('connect',()=>c.subscribe(theirs));c.on('error',()=>{});
+  c.on('message',async(t,b)=>{try{const m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));F.forEach(f=>f(m))}catch{}});
+  return c});
+ return{on:f=>F.push(f),kick:()=>{if(Date.now()-kicked<12000)return;kicked=Date.now();cs.forEach(c=>c.reconnect())},
+  send:async m=>{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(m)))),d=new Uint8Array(12+ct.length);d.set(iv);d.set(ct,12);cs.forEach(c=>c.connected&&c.publish(mine,mqtt.Buffer?mqtt.Buffer.from(d):d))}}}
+/* نستخدم الطريقين مع بعض: أي واحد يوصل يكفي */
+async function liveNet(room,isHost){
+ const N=(await Promise.allSettled([relayNet(room,isHost),peerNet(room,isHost)])).filter(x=>x.status==='fulfilled').map(x=>x.value);
+ if(!N.length)throw 0;
+ return{on:f=>N.forEach(n=>n.on(f)),send:m=>N.forEach(n=>n.send(m)),kick:()=>N.forEach(n=>n.kick())}}
 /* ---------- البداية ---------- */
 const app=document.getElementById('app'),LOCAL=location.hostname==='127.0.0.1',LIVE=LOCAL||location.hostname.endsWith('github.io');
 const hash=(()=>{try{return decodeURIComponent(location.hash.slice(1))}catch{return''}})();addEventListener('hashchange',()=>LIVE&&location.reload());
