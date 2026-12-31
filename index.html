@@ -140,7 +140,7 @@ const ch=p=>`<svg viewBox="0 0 120 140" aria-hidden="true">${C[p.c]()}</svg>`;
 const scene=full=>`<svg class="bg" viewBox="0 0 1180 820" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky}<circle cx="${full?700:930}" cy="${full?452:440}" r="84" fill="#ffd98a"/><path d="M0 520Q220 420 480 500T900 470 1180 510V820H0z" fill="#d98a45"/>${full?camel(610,420,.62,'#5a2814')+camel(712,414,.7,'#5a2814')+camel(824,424,.55,'#5a2814'):camel(70,440,.6,'#5a2814')}<path d="M0 590Q300 500 620 590T1180 560V820H0z" fill="#bb6430"/>${full?tent+palm(1120,570,1.3)+palm(1060,575,.95):palm(1120,575,1.1)}<path d="M0 700Q360 620 700 690T1180 670V820H0z" fill="#8a3f20"/>${full?fire(640,560)+dal(735,575,.55):''}</svg>`;
 const tower=(h,win)=>{const c=win?'#f3c266':'#d9a468',H=h*10;return`<svg style="height:calc(var(--u)*${h})" viewBox="0 0 165 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="M6 ${H}L12 26H153L159 ${H}z" fill="${c}"/><g fill="${c}">${[12,40.2,68.4,96.6,124.8].map(x=>`<path d="M${x} 28v-12h6V8h5V0h6v8h5v8h6v12z"/>`).join('')}</g><path d="M12 35H153" stroke="#fff3d9" stroke-width="4"/><path d="M34 ${H-6}l10-14 10 14zM72 ${H-6}l10-14 10 14zM110 ${H-6}l10-14 10 14z" fill="#6b3218"/></svg>`};
 /* list: {top,h 0..1,win,v,s,n} */
-const towers=l=>`<div class="row6">${l.map(o=>`<div class="who1">${o.top}<div class="tw" style="margin-top:calc(var(--u)*-1)">${tower(Math.round((15.4+o.h*11.6)*10)/10,o.win)}<div class="t">${o.v}<small>${o.s}</small></div><span class="nm">${o.n}</span></div></div>`).join('')}</div>`;
+const towers=l=>`<div class="row6">${l.map(o=>`<div class="who1">${o.top}<div class="tw" style="margin-top:calc(var(--u)*-1)">${tower(Math.round((16.6+o.h*10.6)*10)/10,o.win)}<div class="t">${o.v}<small>${o.s}</small></div><span class="nm">${o.n}</span></div></div>`).join('')}</div>`;
 
 /* ---------- الشهادة ---------- */
 const winners=S=>{const mx=Math.max(...joined(S).map(p=>S.pl[p.id].s));return joined(S).filter(p=>S.pl[p.id].s===mx)};
@@ -154,10 +154,10 @@ async function cert(w,pts,date){
  const f=n===1&&w[0].f;
  T(n>1?'شهادة شيوخ السهرة':g('شهادة {شيخ|شيخة} السهرة',f),152,'900 44px Cairo, sans-serif','#3b1a10');
  T('يشهد أهل البيت إن',572,'700 34px Cairo, sans-serif','#6b3218');
- T(w.map(p=>p.n).join(' و'),702,'140px Rakkas, serif','#8c1f28');
- T(n>1?'فازوا بالمركز الأول في':g('{فاز|فازت} بالمركز الأول في',f),772,'700 34px Cairo, sans-serif','#6b3218');
- T(TITLE,850,'72px Rakkas, serif','#3b1a10',800,820);
- T(`${pts} نقطة`,926,'900 40px Cairo, sans-serif','#8c1f28');
+ T(w.map(p=>p.n).join(' و'),688,'128px Rakkas, serif','#8c1f28');
+ T(n>1?'فازوا بالمركز الأول في':g('{فاز|فازت} بالمركز الأول في',f),788,'700 32px Cairo, sans-serif','#6b3218');
+ T(TITLE,862,'72px Rakkas, serif','#3b1a10',800,820);
+ T(`${pts} نقطة`,934,'900 40px Cairo, sans-serif','#8c1f28');
  T(date,1012,'700 28px Cairo, sans-serif','#3b1a10');
  return c.toDataURL('image/png')}
 const putCert=(el,S)=>{const box=el.querySelector('[data-cert]');if(!box)return;const w=winners(S);cert(w,S.pl[w[0].id].s,S.date).then(u=>{box.innerHTML='<img alt="شهادة الفائز">';box.firstChild.src=u;const a=el.querySelector('[data-save]');if(a){a.href=u;a.hidden=false}}).catch(()=>{box.textContent='ما قدرنا نرسم الشهادة هنا.'})};
@@ -340,8 +340,8 @@ async function relayNet(room,isHost){
  const base='fn/'+Array.from(h.slice(0,12),b=>b.toString(16).padStart(2,'0')).join('')+'/',mine=base+(isHost?'h':'p'),theirs=base+(isHost?'p':'h');
  const key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',enc.encode('key:'+room)),'AES-GCM',false,['encrypt','decrypt']);
  const F=[];let kicked=Date.now();
- const cs=(LOCAL?['ws://127.0.0.1:9001/mqtt']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io/mqtt']).map(u=>{
-  const c=mqtt.connect(u,{clientId:'fn'+Math.random().toString(36).slice(2,14),keepalive:20,reconnectPeriod:2500,connectTimeout:9000,queueQoSZero:false});
+ const cs=(LOCAL?['ws://127.0.0.1:9001/mqtt']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://public.cloud.shiftr.io']).map(u=>{
+  const c=mqtt.connect(u,{clientId:'fn'+Math.random().toString(36).slice(2,14),keepalive:20,reconnectPeriod:2500,connectTimeout:9000,queueQoSZero:false,...(u.includes('shiftr')?{username:'public',password:'public'}:{})});
   c.on('connect',()=>c.subscribe(theirs));c.on('error',()=>{});
   c.on('message',async(t,b)=>{try{const m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));F.forEach(f=>f(m))}catch{}});
   return c});
