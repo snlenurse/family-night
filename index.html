@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سهرة ابو بندر وعياله</title>
+<title>جمعة بيتنا</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,6 +57,7 @@ body.host .tv{min-height:100dvh}
 .champ b{font-weight:900;font-size:max(20px,calc(var(--u)*3.5));color:var(--red)}.champ i{font-style:normal;direction:ltr;font-weight:900}.champ .faces{display:flex}.champ .faces svg{width:max(34px,calc(var(--u)*5.2));display:block}.champ:has(svg:nth-child(4)) b{font-size:max(17px,calc(var(--u)*2.5))}.champ:has(svg:nth-child(4)) svg{width:max(24px,calc(var(--u)*3.8))}.champ.none{background:#4a2114;border-color:#a8703a}.champ.none b{color:#fff6e4;font-size:max(17px,calc(var(--u)*2.4))}
 .tv p.sm{font-size:max(14px,calc(var(--u)*1.8))}
 .tms{margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*2.4);padding-bottom:calc(var(--u)*1.6)}.tm{border:4px solid var(--gold);border-radius:20px;padding:calc(var(--u)*1) calc(var(--u)*1.6)}.tm h3,.lane h3{font-weight:900;font-size:max(17px,calc(var(--u)*2.8));line-height:1.4}.tm h3{display:flex;justify-content:space-between}.tm h3 b{color:#ffd98a;font-size:1.3em;line-height:1.1}.tm>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;padding-top:calc(var(--u)*1)}.tm .who1 svg{width:min(100%,calc(var(--u)*10))}
+.by{position:relative;background:var(--night);color:#ffd98a;text-align:center;font-weight:900;font-size:max(15px,calc(var(--u)*2.5));padding:calc(var(--u)*.5)}.cov{text-align:center}.tv .cov h1{font-size:max(54px,calc(var(--u)*11));line-height:1.15}.tv .cov p{max-width:none;font-size:max(16px,calc(var(--u)*2.6))}
 .champ.big{padding:calc(var(--u)*.8) calc(var(--u)*2.4)}.champ.big b{font-size:max(32px,calc(var(--u)*6))}.champ.big .faces svg{width:max(50px,calc(var(--u)*9))}
 .hist{display:flex;flex-wrap:wrap;gap:8px}.hist span{border-radius:10px;padding:0 .7em;font-weight:900;font-size:max(14px,calc(var(--u)*2));background:#fff6e4;color:var(--ink)}.hist .ok{background:#2f7a3d;color:#fff}.hist .buzz{background:#c2314a;color:#fff}
 .huge.clk{font-size:max(80px,calc(var(--u)*17))}
@@ -108,7 +109,7 @@ input.code{border:3px solid var(--gold);border-radius:14px;min-height:60px;text-
 <script>
 {
 
-const TITLE='سهرة ابو بندر وعياله';
+const TITLE='جمعة بيتنا';
 const P=[];
 const by=id=>P.find(p=>p.id===id);
 const clean=n=>String(n??'').replace(/[<>&"'`]/g,'').trim().slice(0,14);
@@ -391,7 +392,7 @@ function Host(el,net,opt){
  const race=()=>`<div class="race">${[0,1].map(t=>`<div class="lane"><h3 style="background:${TC[t]}">${tName(S,t)}: <span>${mem(t).map(p=>`${p.n} <i data-c="${p.id}">${S.cc[p.id]||0}</i>`).join('، ')}</span></h3><div class="trk"><div class="run ${S.ph==='g7c'?'go':''}" data-t="${t}" style="left:${prog(t)*79}%"><div>${mem(t).map(ch).join('')}</div>${runner(t)}</div><i class="sand"></i></div></div>`).join('')}</div>`;
  const plus=id=>S.gain[id]?'+'+S.gain[id]:'0';
  const V={
-  lobby:()=>`<div class="head"><div class="stack"><h1>${TITLE}</h1><p>${opt.demo?'مكان الباركود':'صوّروا الباركود، واختاروا اسمكم'}</p><div class="foot"><button data-next>${joined(S).length<2?'ننتظركم تدخلون':'نبدأ'}</button>${opt.demo?'':'<button class="alt" data-names>الأسماء</button>'}${!opt.demo&&canFull()?'<button class="alt" data-full>ملء الشاشة</button>':''}</div></div><div class="qr">${opt.qr||ch(P[0])}<b>${esc(S.room)}</b></div></div>${people(p=>S.pl[p.id]?'':'off')}`,
+  lobby:()=>`<div class="head"><div class="stack"><h1>${TITLE}</h1><p>${opt.demo?'مكان الباركود':'صوّروا الباركود، واختاروا اسمكم'}</p><div class="foot"><button data-next>${joined(S).length<2?'ننتظركم تدخلون':'نبدأ'}</button>${opt.demo?'':'<button class="alt" data-names>الأسماء</button>'}${!opt.demo&&canFull()?'<button class="alt" data-full>ملء الشاشة</button>':''}${opt.demo?'':'<button class="alt" data-cover>شاشة التصوير</button>'}</div></div><div class="qr">${opt.qr||ch(P[0])}<b>${esc(S.room)}</b></div></div>${people(p=>S.pl[p.id]?'':'off')}`,
   g1i:()=>intro('كم نسبتك؟','سؤال عن كل واحد فينا. صاحب السؤال يحط نسبته الحقيقية بالسر، والباقين يخمنونها.','كم نسبة إن سعد يصحى من أول منبه؟ سعد حط 20، ونوره خمنت 30. فرقها 10، تاخذ 90 نقطة. والأقرب ياخذ فوقها 50، وصاحب السؤال ياخذ متوسطكم.','ابدأوا'),
   g1q:()=>{const s=by(S.subj);return ask(esc(qText(S)),`${s.n} ${g('{يحط نسبته|تحط نسبتها} بالسر',s.f)}، والباقين يخمنون.`,`<div style="flex:none;width:calc(var(--u)*17)">${ch(s)}</div>`)},
   g1r:()=>{const s=by(S.subj),T=S.ans[S.subj];if(T==null)return res(`${s.n} ${g('ما {جاوب|جاوبت}',s.f)}`,'نعدي السؤال.','',[]);
@@ -427,14 +428,18 @@ function Host(el,net,opt){
    return`<div class="head"><div class="stack"><h1>${w.map(p=>p.n).join(' و')}</h1><p>${w.length>1?'تعادل على المركز الأول':g('{شيخ|شيخة} السهرة',l[0].f)}</p>${btn('طلّع الشهادة')}</div></div>${towers(l.map((p,i)=>({top:ch(p),h:Math.max(0,(S.pl[p.id].s/mx-.4)/.6)*.88,win:w.includes(p),v:S.pl[p.id].s,s:'',n:p.n})))}`},
   cert:()=>`<div class="cert" data-cert><p>نجهز الشهادة...</p></div><div class="foot mid"><a class="btn" data-save hidden download="shahada.png">احفظ الشهادة</a><button data-next class="alt">سهرة جديدة</button></div>`
  };
+ let cover=false;
+ const coverV=()=>`<div class="cov"><h1>${TITLE}</h1><p>لعبة عائلية، كل واحد يلعب من جواله</p></div><div class="row6">${P.map(p=>`<div class="who1">${ch(p)}</div>`).join('')}</div>`;
  function draw(){
   if(S.ph==='g7c'&&el.dataset.k===S.key&&el.querySelector('.race')){[0,1].forEach(t=>el.querySelector(`[data-t="${t}"]`).style.left=prog(t)*79+'%');el.querySelectorAll('[data-c]').forEach(x=>x.textContent=S.cc[x.dataset.c]||0);return}
   el.dataset.k=S.key;
   const bar=/lobby|end|cert/.test(S.ph)?'':`<div class="score">${joined(S).map(p=>`<span>${p.n}<b>${S.pl[p.id].s}</b></span>`).join('')}</div>`;
-  el.innerHTML=`${scene(S.ph==='lobby')}<main>${V[S.ph]()}</main>${bar}<div class="sadu"></div>`;
+  el.innerHTML=`${scene(S.ph==='lobby')}<main>${cover&&S.ph==='lobby'?coverV():V[S.ph]()}</main>${bar}${S.ph==='lobby'?'<div class="by">تصميم وإشراف: ممرض البيت</div>':''}<div class="sadu"></div>`;
+  if(cover&&S.ph==='lobby'){el.onclick=()=>{cover=false;el.onclick=null;draw()};return}
   const b=el.querySelector('[data-next]');if(S.ph==='lobby'&&joined(S).length<2)b.disabled=true;
   putCert(el,S);
   const fb=el.querySelector('[data-full]');if(fb)fb.onclick=goFull;
+  const cb=el.querySelector('[data-cover]');if(cb)cb.onclick=e=>{e.stopPropagation();cover=true;draw()};
   const nm=el.querySelector('[data-names]');if(nm)nm.onclick=()=>names(el,S.who,w=>{S.who=w;setP(w);S.pl={};commit()});
   const k=S.key+S.ph;if(S.ph==='g7c'){b.disabled=true;setTimeout(()=>b.disabled=false,1500)}
   b.onclick=()=>{if(k===S.key+S.ph)next()};
