@@ -49,6 +49,10 @@ body.host .tv{min-height:100dvh}
 .tw .t{position:absolute;inset-inline:0;top:calc(var(--u)*3.4);font-weight:900;font-size:max(16px,calc(var(--u)*3.2));line-height:1.2}
 .tw .t small{display:block;font-size:max(13px,calc(var(--u)*2));color:var(--red);direction:ltr}
 .tw .nm{position:absolute;bottom:calc(var(--u)*2.6);left:50%;transform:translateX(-50%)}
+.wrow{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*1.6)}
+.champ{display:flex;align-items:center;flex-wrap:wrap;gap:0 calc(var(--u)*1.2);background:var(--gold);color:var(--ink);border:4px solid #fff6e4;border-radius:18px;padding:calc(var(--u)*.5) calc(var(--u)*1.8);font-size:max(15px,calc(var(--u)*2.2));line-height:1.3;animation:pop .6s both cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(.4);opacity:0}}
+.champ b{font-weight:900;font-size:max(20px,calc(var(--u)*3.5));color:var(--red)}.champ i{font-style:normal;direction:ltr;font-weight:900}.champ .faces{display:flex}.champ .faces svg{width:max(34px,calc(var(--u)*5.2));display:block}.champ:has(svg:nth-child(4)) b{font-size:max(17px,calc(var(--u)*2.5))}.champ:has(svg:nth-child(4)) svg{width:max(24px,calc(var(--u)*3.8))}.champ.none{background:#4a2114;border-color:#a8703a}.champ.none b{color:#fff6e4;font-size:max(17px,calc(var(--u)*2.4))}
+.tv p.sm{font-size:max(14px,calc(var(--u)*1.8))}
 .bub{background:#fff6e4;color:var(--ink);border-radius:14px;padding:.35em .5em;margin-bottom:calc(var(--u)*1.2);font-weight:900;font-size:max(13px,calc(var(--u)*2));line-height:1.35;overflow-wrap:anywhere}.on .bub{background:var(--gold);transform:translateY(calc(var(--u)*-1))}
 .tv h2.ansr{color:#ffd98a;font-size:max(26px,calc(var(--u)*5.6));overflow-wrap:anywhere}
 .crowd{display:flex;justify-content:center;flex-wrap:wrap}.crowd svg{width:calc(var(--u)*7.6);margin:0 calc(var(--u)*-.6)}
@@ -177,15 +181,16 @@ function Host(el,net,opt){
  const pts=(id,n)=>{S.gain[id]=(S.gain[id]||0)+n;S.pl[id].s+=n};
  const got=()=>joined(S).filter(p=>S.ans[p.id]!=null);
  const count=v=>got().filter(p=>S.ans[p.id]===v).length;
- const reveal=()=>{const A=S.ans;S.gain={};
+ const reveal=()=>{const A=S.ans;S.gain={};S.top=null;const top=(l,w,n)=>S.top={l,w:w.map(p=>p.id),n};
   if(S.ph==='g1q'){const T=A[S.subj];
    if(T!=null){const gs=got().filter(p=>p.id!==S.subj),best=Math.min(...gs.map(p=>Math.abs(A[p.id]-T)));let sum=0;
     gs.forEach(p=>{const d=Math.abs(A[p.id]-T),n=100-d;sum+=n;pts(p.id,n+(d===best?50:0))});
+    top('الأقرب',gs.filter(p=>Math.abs(A[p.id]-T)===best));
     if(gs.length)pts(S.subj,Math.round(sum/gs.length))}}
   else if(S.ph==='g2q'){const T=S.T*1000;
-   got().sort((a,b)=>Math.abs(A[a.id]-T)-Math.abs(A[b.id]-T)).forEach((p,i)=>pts(p.id,[100,80,60,40,20,10][i]+(Math.abs(A[p.id]-T)<=100?50:0)))}
+   const o=got().sort((a,b)=>Math.abs(A[a.id]-T)-Math.abs(A[b.id]-T));top('الأدق',o.filter(p=>A[p.id]===A[o[0].id]));o.forEach((p,i)=>pts(p.id,[100,80,60,40,20,10][i]+(Math.abs(A[p.id]-T)<=100?50:0)))}
   else if(S.ph==='g5q'){const a=A[S.subj],o=got().filter(p=>p.id!==S.subj);S.win=[];if(a!=null&&o.length){S.pick=o.map(p=>p.id);S.ph='g5j';return}}
-  else{const l=got(),mx=Math.max(0,...l.map(p=>count(A[p.id])));if(mx>1)l.filter(p=>count(A[p.id])===mx).forEach(p=>pts(p.id,S.ph==='g3q'?50:100))}
+  else{const l=got(),mx=Math.max(0,...l.map(p=>count(A[p.id])));const w=mx>1?l.filter(p=>count(A[p.id])===mx):[];top('جاوبوا صح',w);w.forEach(p=>pts(p.id,S.ph==='g3q'?50:100))}
   S.ph=S.ph.slice(0,2)+'r'};
  const next=()=>{
   const G=S.ph.slice(0,2),k=S.ph.slice(2);
@@ -194,7 +199,7 @@ function Host(el,net,opt){
   if(S.ph==='lobby'){block()}
   else if(k==='i'){const per=G==='g1'||G==='g5';let o=per?shuf(joined(S).map(p=>p.id)):[];if(o.length>2&&o[0]===S.subj)o.push(o.shift());S.order=o;S.n=G==='g2'?2:per?o.length:4;S.qs=G==='g2'?[]:pull({g1:'q',g5:'a',g3:'w',g4:'s'}[G],S.n);round(0)}
   else if(k==='q')reveal();
-  else if(k==='j'){S.win=[];S.ph='g5r'}
+  else if(k==='j'){S.win=[];S.top={l:'',w:[]};S.ph='g5r'}
   else if(k==='r'){const n=S.order.length||S.n;S.r+1<n?round(S.r+1):block()}
   else switch(S.ph){
    case'end':go('cert');S.date=new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'});break;
@@ -209,7 +214,7 @@ function Host(el,net,opt){
    if(/^g[15][qrj]/.test(S.ph)&&!S.order.includes(p.id)){S.order.push(p.id);S.qs.push(pull(S.ph[1]==='1'?'q':'a',1)[0])}
    return commit()}
   if(!S.pl[p.id]||S.pl[p.id].dev!==m.dev)return push();
-  if(m.t==='pick'&&S.ph==='g5j'&&m.k===S.key&&p.id===S.subj){if(m.v!=='no'&&!S.pick.includes(m.v))return;S.win=m.v==='no'?[]:S.pick.filter(i=>norm(S.ans[i])===norm(S.ans[m.v]));if(m.v!=='no'&&!S.win.length)S.win=[m.v];S.win.forEach(i=>pts(i,100));S.ph='g5r';return commit()}
+  if(m.t==='pick'&&S.ph==='g5j'&&m.k===S.key&&p.id===S.subj){if(m.v!=='no'&&!S.pick.includes(m.v))return;S.win=m.v==='no'?[]:S.pick.filter(i=>norm(S.ans[i])===norm(S.ans[m.v]));if(m.v!=='no'&&!S.win.length)S.win=[m.v];S.win.forEach(i=>pts(i,100));S.top={l:'الأقرب',w:S.win};S.ph='g5r';return commit()}
   if(m.t==='ans'&&m.k===S.key&&/q$/.test(S.ph)&&S.ans[p.id]==null){
    const n=Math.round(+m.v);
    const v=S.ph==='g5q'?(String(m.v??'').trim().slice(0,40)||null):S.ph==='g3q'?(by(m.v)&&S.pl[m.v]?m.v:null):!Number.isFinite(n)?null:Math.max(0,Math.min(S.ph==='g1q'?100:S.ph==='g4q'?3:99999,n));
@@ -221,7 +226,8 @@ function Host(el,net,opt){
  const people=(cls)=>`<div class="row6">${P.map(p=>`<div class="who1 ${cls(p)}">${ch(p)}<span class="nm">${p.n}</span></div>`).join('')}</div>`;
  const intro=(h,how,ex,b)=>PLAN.indexOf(PLAN[S.b])<S.b?`<div class="panel"><h2>${h} الجولة الثانية</h2><p>نفس الطريقة، وأسئلة جديدة.</p>${btn(b)}</div>${people(p=>S.pl[p.id]?'':'off')}`:`<div class="panel"><h2>${h}</h2><p>${how}</p><p><b>مثال:</b> ${ex}</p>${btn(b)}</div>${people(p=>S.pl[p.id]?'':'off')}`;
  const ask=(h,sub,side)=>`<div class="head"><div class="stack"><h2>${h}</h2><p>${sub}</p>${btn('اكشف بدون اللي ما جاوب',1)}</div>${side||''}</div>${people(p=>S.ans[p.id]!=null?'on':'off')}`;
- const res=(h,sub,side,l,b)=>`<div class="head"><div class="stack"><h2>${h}</h2><p>${sub}</p>${btn(b||'التالي')}</div>${side||''}</div>${towers(l)}`;
+ const res=(h,sub,side,l,b)=>`<div class="head"><div class="stack"><h2>${h}</h2><div class="wrow">${l.length?champ():`<p>${sub}</p>`}${btn(b||'التالي')}</div>${l.length&&sub?`<p class="sm">${sub}</p>`:''}</div>${side||''}</div>${towers(l)}`;
+ const champ=()=>{const w=(S.top?.w||[]).map(by).filter(Boolean);return w.length?`<div class="champ"><div class="faces">${w.map(ch).join('')}</div><span>${w.length===1&&S.top.l==='جاوبوا صح'?'جاوب صح':S.top.l}</span><b>${w.map(p=>p.n).join(' و')}</b><i>+${S.gain[w[0].id]||0}</i></div>`:`<div class="champ none"><b>ما أحد كسب هالجولة</b></div>`};
  const plus=id=>S.gain[id]?'+'+S.gain[id]:'0';
  const V={
   lobby:()=>`<div class="head"><div class="stack"><h1>${TITLE}</h1><p>${opt.demo?'مكان الباركود':'صوّروا الباركود، واختاروا اسمكم'}</p><div class="foot"><button data-next>${joined(S).length<2?'ننتظركم تدخلون':'نبدأ'}</button>${opt.demo?'':'<button class="alt" data-names>الأسماء</button>'}</div></div><div class="qr">${opt.qr||ch(P[0])}<b>${esc(S.room)}</b></div></div>${people(p=>S.pl[p.id]?'':'off')}`,
@@ -229,25 +235,25 @@ function Host(el,net,opt){
   g1q:()=>{const s=by(S.subj);return ask(esc(qText(S)),`${s.n} ${g('{يحط نسبته|تحط نسبتها} بالسر',s.f)}، والباقين يخمنون.`,`<div style="flex:none;width:calc(var(--u)*17)">${ch(s)}</div>`)},
   g1r:()=>{const s=by(S.subj),T=S.ans[S.subj];if(T==null)return res(`${s.n} ${g('ما {جاوب|جاوبت}',s.f)}`,'نعدي السؤال.','',[]);
    const l=got().filter(p=>p.id!==S.subj).sort((a,b)=>Math.abs(S.ans[a.id]-T)-Math.abs(S.ans[b.id]-T)),b=l.length?Math.abs(S.ans[l[0].id]-T):0;
-   return res(esc(qText(S)),`الأقرب برجه أعلى. ${s.n} ${g('{كسب|كسبت}',s.f)} ${S.gain[s.id]||0} نقطة.`,`<div class="huge">${T}%</div>`,l.map(p=>{const d=Math.abs(S.ans[p.id]-T);return{top:ch(p),h:1-d/100,win:d===b,v:S.ans[p.id]+'%',s:plus(p.id),n:p.n}}))},
+   return res(esc(qText(S)),`${g('{صاحب|صاحبة}',s.f)} السؤال ${s.n}: +${S.gain[s.id]||0}`,`<div class="huge">${T}%</div>`,l.map(p=>{const d=Math.abs(S.ans[p.id]-T);return{top:ch(p),h:1-d/100,win:d===b,v:S.ans[p.id]+'%',s:plus(p.id),n:p.n}}))},
   g2i:()=>intro('اضغط بالضبط','كل واحد يشغّل عداده من جواله، ويوقفه على الوقت المطلوب. العداد مخفي، فعدّ بقلبك.','المطلوب 10 ثواني. نوره وقفت على 9.80 وسعد على 11.50، فنوره أدق. الأول 100 والثاني 80 وهكذا، واللي فرقه عُشر ثانية أو أقل ياخذ فوقها 50.','ابدأوا'),
   g2q:()=>ask('وقّفوا العداد على',`جولة ${S.tn+1} من ${TAP.length}. العد بصوت عالي ممنوع.`,`<div class="huge t">${S.T} ${tU(S.T)}</div>`),
   g2r:()=>{const T=S.T*1000,l=got().sort((a,b)=>Math.abs(S.ans[a.id]-T)-Math.abs(S.ans[b.id]-T));
-   return res(l[0]?`الأدق: ${l[0].n}`:'ما أحد لعب',`المطلوب كان ${S.T} ${tU(S.T)}.`,'',l.map((p,i)=>({top:ch(p),h:1-i/5,win:!i,v:sec(S.ans[p.id]),s:plus(p.id),n:p.n})))},
+   return res(l[0]?`المطلوب: ${S.T} ${tU(S.T)}`:'ما أحد لعب','','',l.map((p,i)=>({top:ch(p),h:1-i/5,win:!i,v:sec(S.ans[p.id]),s:plus(p.id),n:p.n})))},
   g3i:()=>intro('مين فينا؟','يطلع سؤال، وكل واحد يصوّت بالسر على واحد منا. عادي تصوت لنفسك.','مين أكثر واحد يتأخر؟ أربعة صوتوا لسعد، فيطلع سعد 67%. واللي صوتوا مع الأغلبية ياخذون 50 نقطة.','ابدأوا'),
   g3q:()=>ask(`مين أكثر واحد ${esc(WS[S.q])}؟`,'صوّتوا من جوالاتكم.'),
   g3r:()=>{const n=got().length||1,l=joined(S).map(p=>({p,c:count(p.id)})),mx=Math.max(1,...l.map(x=>x.c)),w=l.filter(x=>x.c===mx);
-   return res(`مين أكثر واحد ${esc(WS[S.q])}؟`,w.length?`${w.map(x=>x.p.n).join(' و')}! النقاط تحت لكل واحد حسب تصويته.`:'ما أحد صوّت.','',l.sort((a,b)=>b.c-a.c).map(x=>({top:ch(x.p),h:x.c/n,win:x.c===mx,v:Math.round(x.c/n*100)+'%',s:plus(x.p.id),n:x.p.n})))},
+   return res(`مين أكثر واحد ${esc(WS[S.q])}؟`,w.length?`الأغلبية اختارت: ${w.map(x=>x.p.n).join(' و')}`:'ما أحد صوّت.','',l.sort((a,b)=>b.c-a.c).map(x=>({top:ch(x.p),h:x.c/n,win:x.c===mx,v:Math.round(x.c/n*100)+'%',s:plus(x.p.id),n:x.p.n})))},
   g4i:()=>intro('نفس التفكير','سؤال وأربع خيارات. اختر اللي تتوقع أغلبنا يختارونه.','وش نشرب؟ ثلاثة اختاروا شاهي، وواحد عصير. كل من اختار شاهي ياخذ 100 نقطة.','ابدأوا'),
   g4q:()=>ask(esc(SS[S.q][0]),SS[S.q].slice(1).map(esc).join('، ')),
   g4r:()=>{const n=got().length||1,l=[0,1,2,3].map(i=>({i,c:count(i)})),mx=Math.max(2,...l.map(x=>x.c));
-   return res(esc(SS[S.q][0]),l.some(x=>x.c===mx)?'أصحاب البرج الذهبي ياخذون 100 نقطة.':'كل واحد بوادي! ما أحد كسب.','',l.sort((a,b)=>b.c-a.c).map(x=>({top:`<div class="crowd">${got().filter(p=>S.ans[p.id]===x.i).map(ch).join('')}</div>`,h:x.c/n*.7,win:x.c===mx,v:Math.round(x.c/n*100)+'%',s:x.c===mx?'+100':'0',n:esc(SS[S.q][x.i+1])})),S.b<PLAN.length-1||S.r<3?'التالي':'مين الفايز؟')},
+   return res(esc(SS[S.q][0]),l.some(x=>x.c===mx)?'':'كل واحد بوادي!','',l.sort((a,b)=>b.c-a.c).map(x=>({top:`<div class="crowd">${got().filter(p=>S.ans[p.id]===x.i).map(ch).join('')}</div>`,h:x.c/n*.7,win:x.c===mx,v:Math.round(x.c/n*100)+'%',s:x.c===mx?'+100':'0',n:esc(SS[S.q][x.i+1])})),S.b<PLAN.length-1||S.r<3?'التالي':'مين الفايز؟')},
   g5i:()=>intro('اعرف جوابه','ينسأل واحد منا سؤال عام ويكتب جوابه بالسر، والباقين يكتبون وش يتوقعون إنه جاوب. بعدها تطلع كل الأجوبة على الشاشة، وصاحب السؤال يختار الأقرب.','سألنا سعد: وش مشروبك المفضل؟ كتب "شاهي". نوره توقعت "شاهي بنعناع" وخالد توقع "عصير"، فسعد يختار توقع نوره وتاخذ 100 نقطة.','ابدأوا'),
   g5q:()=>{const s=by(S.subj);return ask(`سؤال ${s.n}: ${esc(aText(S))}`,`${s.n} ${g('{يكتب جوابه|تكتب جوابها}',s.f)}، والباقين يكتبون وش يتوقعون.`,`<div style="flex:none;width:calc(var(--u)*17)">${ch(s)}</div>`)},
   g5j:()=>V.g5r(1),
   g5r:open=>{const s=by(S.subj),a=S.ans[S.subj];if(a==null)return res(`${s.n} ${g('ما {جاوب|جاوبت}',s.f)}`,'نعدي السؤال.','',[]);
    const w=S.win.map(by).filter(Boolean),o=got().filter(p=>p.id!==S.subj);
-   return`<div class="head"><div class="stack"><p>سؤال ${s.n}: ${esc(aText(S))}</p><h2 class="ansr">${esc(a)}</h2><p>${open?`${s.n}، ${g('{اختر|اختاري} الأقرب من {جوالك|جوالك}',s.f)}.`:w.length?`الأقرب: ${w.map(p=>p.n).join(' و')}، +100`:'ما أحد قرّب هالمرة.'}</p>${open?btn('ما أحد قرّب',1):btn('التالي')}</div><div style="flex:none;width:calc(var(--u)*17)">${ch(s)}</div></div><div class="row6">${o.map(p=>`<div class="who1 ${S.win.includes(p.id)?'on':''}"><div class="bub">${esc(S.ans[p.id])}</div>${ch(p)}<span class="nm">${p.n}</span></div>`).join('')}</div>`},
+   return`<div class="head"><div class="stack"><p>سؤال ${s.n}: ${esc(aText(S))}</p><h2 class="ansr">${esc(a)}</h2>${open?`<p>${s.n}، ${g('{اختر|اختاري}',s.f)} الأقرب من جوالك.</p>${btn('ما أحد قرّب',1)}`:`<div class="wrow">${champ()}${btn('التالي')}</div>`}</div><div style="flex:none;width:calc(var(--u)*17)">${ch(s)}</div></div><div class="row6">${o.map(p=>`<div class="who1 ${S.win.includes(p.id)?'on':''}"><div class="bub">${esc(S.ans[p.id])}</div>${ch(p)}<span class="nm">${p.n}</span></div>`).join('')}</div>`},
   end:()=>{const l=joined(S).sort((a,b)=>S.pl[b.id].s-S.pl[a.id].s),mx=S.pl[l[0].id].s||1,w=l.filter(p=>S.pl[p.id].s===S.pl[l[0].id].s);
    return`<div class="head"><div class="stack"><h1>${w.map(p=>p.n).join(' و')}</h1><p>${w.length>1?'تعادل على المركز الأول':g('{شيخ|شيخة} السهرة',l[0].f)}</p>${btn('طلّع الشهادة')}</div></div>${towers(l.map((p,i)=>({top:ch(p),h:Math.max(0,(S.pl[p.id].s/mx-.4)/.6)*.88,win:w.includes(p),v:S.pl[p.id].s,s:'',n:p.n})))}`},
   cert:()=>`<div class="cert" data-cert><p>نجهز الشهادة...</p></div><div class="foot mid"><a class="btn" data-save hidden download="shahada.png">احفظ الشهادة</a><button data-next class="alt">سهرة جديدة</button></div>`
@@ -285,7 +291,7 @@ function Phone(el,net,opt){
    case'g5j':if(S.subj!==me)return wait('ننتظر الاختيار',`${by(S.subj).n} ${g('{يختار|تختار}',by(S.subj).f)} الأقرب.`);if(out.has('pick'+S.key))return wait('وصل اختيارك');return`<h2>أي توقع أقرب لجوابك؟</h2><p>جوابك: <b>${esc(S.ans[me])}</b></p>${S.pick.map(i=>`<button class="op" data-p="${i}">${esc(S.ans[i])}<small>${by(i).n}</small></button>`).join('')}<button class="alt" data-p="no">ما أحد قرّب</button>`;
    case'g3q':return`<h2>مين أكثر واحد ${esc(WS[S.q])}؟</h2><div class="g">${joined(S).map(q=>`<button class="op" data-v="${q.id}">${ch(q)}${q.id===me?'أنا':q.n}</button>`).join('')}</div>`;
    case'g4q':return`<h2>${esc(SS[S.q][0])}</h2>${SS[S.q].slice(1).map((t,i)=>`<button class="op" data-v="${i}">${esc(t)}</button>`).join('')}<p>اختر اللي تتوقع أغلبهم يختارونه.</p>`;
-   case'g1r':case'g2r':case'g3r':case'g4r':case'g5r':{if(S.ph==='g5r'&&S.subj===me)return wait('شوف التوقعات');const n=S.gain[me]||0;return`<div class="num">${n?'+'+n:0}</div>${wait(n>=100?'كفو!':n?'حلو':'الجاية أحسن')}`}
+   case'g1r':case'g2r':case'g3r':case'g4r':case'g5r':{if(S.ph==='g5r'&&S.subj===me)return wait('شوف التوقعات');const n=S.gain[me]||0;const w=(S.top?.w||[]),mine=w.includes(me);return`<div class="num">${n?'+'+n:0}</div>${wait(mine?(S.top.l==='جاوبوا صح'?'جوابك صح!':`أنت ${S.top.l}!`):n?'حلو':'الجاية أحسن',mine||!w.length?'':`${w.length===1&&S.top.l==='جاوبوا صح'?'جاوب صح':S.top.l}: ${w.map(by).filter(Boolean).map(p=>p.n).join(' و')}`)}`}
    case'cert':if(winners(S).some(q=>q.id===me))return`<h2>مبروك ${p.n}!</h2><div class="cert" data-cert><p>نجهز شهادتك...</p></div><a class="btn" data-save hidden download="shahada.png">احفظ الشهادة</a><p>أو اضغط مطوّل على الصورة واحفظها.</p>`;return wait('باركوا للفائز!','الشهادة على الشاشة.');
    case'end':{const r=joined(S).filter(q=>S.pl[q.id].s>S.pl[me].s).length+1;return`<div class="num">${r}</div>${wait(r===1?g('{شيخ|شيخة} السهرة!',p.f):'هذا مركزك',`نقاطك: ${S.pl[me].s}`)}`}
    default:return wait('اللعبة تبدأ الحين','الشرح والمثال على الشاشة.')}
