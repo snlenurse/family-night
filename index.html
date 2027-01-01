@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سهرة ابو بندر وعياله</title>
 <meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Rakkas&display=swap">
 <style>
 :root{color-scheme:light;--red:#8c1f28;--ink:#3b1a10;--cream:#fff3d9;--gold:#f3c266;--night:#201513}
@@ -289,6 +292,8 @@ async function cert(w,pts,date){
 const putCert=(el,S)=>{const box=el.querySelector('[data-cert]');if(!box)return;const w=winners(S);cert(w,S.pl[w[0].id].s,S.date).then(u=>{box.innerHTML='<img alt="شهادة الفائز">';box.firstChild.src=u;const a=el.querySelector('[data-save]');if(a){a.href=u;a.hidden=false}}).catch(()=>{box.textContent='ما قدرنا نرسم الشهادة هنا.'})};
 
 /* ---------- شاشة العرض ---------- */
+const D=document.documentElement,canFull=()=>!!(D.requestFullscreen||D.webkitRequestFullscreen)&&!(document.fullscreenElement||document.webkitFullscreenElement)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches;
+const goFull=()=>{try{const p=(D.requestFullscreen||D.webkitRequestFullscreen).call(D);p?.catch?.(()=>{})}catch{}};
 function names(el,who,done){
  el.innerHTML=scene()+`<main><h2>مين يلعب اليوم؟</h2><p id="nh">من شخصين إلى ستة. الأسماء تنحفظ على هذا الجهاز بس.</p><div class="names">${[0,1,2,3,4,5].map(i=>`<div><input id="nm${i}" maxlength="14" autocomplete="off" aria-label="الاسم ${i+1}" placeholder="الاسم ${i+1}"><select id="gn${i}" aria-label="الجنس ${i+1}"><option value="0">رجال</option><option value="1">حرمة</option></select></div>`).join('')}</div><div class="foot"><button>تمام</button></div></main><div class="sadu"></div>`;
  for(let i=0;i<6;i++){const w=who?.[i];el.querySelector('#nm'+i).value=w?.n||'';el.querySelector('#gn'+i).value=w?.f?'1':'0'}
@@ -386,7 +391,7 @@ function Host(el,net,opt){
  const race=()=>`<div class="race">${[0,1].map(t=>`<div class="lane"><h3 style="background:${TC[t]}">${tName(S,t)}: <span>${mem(t).map(p=>`${p.n} <i data-c="${p.id}">${S.cc[p.id]||0}</i>`).join('، ')}</span></h3><div class="trk"><div class="run ${S.ph==='g7c'?'go':''}" data-t="${t}" style="left:${prog(t)*79}%"><div>${mem(t).map(ch).join('')}</div>${runner(t)}</div><i class="sand"></i></div></div>`).join('')}</div>`;
  const plus=id=>S.gain[id]?'+'+S.gain[id]:'0';
  const V={
-  lobby:()=>`<div class="head"><div class="stack"><h1>${TITLE}</h1><p>${opt.demo?'مكان الباركود':'صوّروا الباركود، واختاروا اسمكم'}</p><div class="foot"><button data-next>${joined(S).length<2?'ننتظركم تدخلون':'نبدأ'}</button>${opt.demo?'':'<button class="alt" data-names>الأسماء</button>'}</div></div><div class="qr">${opt.qr||ch(P[0])}<b>${esc(S.room)}</b></div></div>${people(p=>S.pl[p.id]?'':'off')}`,
+  lobby:()=>`<div class="head"><div class="stack"><h1>${TITLE}</h1><p>${opt.demo?'مكان الباركود':'صوّروا الباركود، واختاروا اسمكم'}</p><div class="foot"><button data-next>${joined(S).length<2?'ننتظركم تدخلون':'نبدأ'}</button>${opt.demo?'':'<button class="alt" data-names>الأسماء</button>'}${!opt.demo&&canFull()?'<button class="alt" data-full>ملء الشاشة</button>':''}</div></div><div class="qr">${opt.qr||ch(P[0])}<b>${esc(S.room)}</b></div></div>${people(p=>S.pl[p.id]?'':'off')}`,
   g1i:()=>intro('كم نسبتك؟','سؤال عن كل واحد فينا. صاحب السؤال يحط نسبته الحقيقية بالسر، والباقين يخمنونها.','كم نسبة إن سعد يصحى من أول منبه؟ سعد حط 20، ونوره خمنت 30. فرقها 10، تاخذ 90 نقطة. والأقرب ياخذ فوقها 50، وصاحب السؤال ياخذ متوسطكم.','ابدأوا'),
   g1q:()=>{const s=by(S.subj);return ask(esc(qText(S)),`${s.n} ${g('{يحط نسبته|تحط نسبتها} بالسر',s.f)}، والباقين يخمنون.`,`<div style="flex:none;width:calc(var(--u)*17)">${ch(s)}</div>`)},
   g1r:()=>{const s=by(S.subj),T=S.ans[S.subj];if(T==null)return res(`${s.n} ${g('ما {جاوب|جاوبت}',s.f)}`,'نعدي السؤال.','',[]);
@@ -429,10 +434,12 @@ function Host(el,net,opt){
   el.innerHTML=`${scene(S.ph==='lobby')}<main>${V[S.ph]()}</main>${bar}<div class="sadu"></div>`;
   const b=el.querySelector('[data-next]');if(S.ph==='lobby'&&joined(S).length<2)b.disabled=true;
   putCert(el,S);
+  const fb=el.querySelector('[data-full]');if(fb)fb.onclick=goFull;
   const nm=el.querySelector('[data-names]');if(nm)nm.onclick=()=>names(el,S.who,w=>{S.who=w;setP(w);S.pl={};commit()});
   const k=S.key+S.ph;if(S.ph==='g7c'){b.disabled=true;setTimeout(()=>b.disabled=false,1500)}
   b.onclick=()=>{if(k===S.key+S.ph)next()};
  }
+ for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>S.ph==='lobby'&&el.querySelector('.qr')&&draw());
  save();draw();push();setInterval(push,3000);
  setInterval(()=>{if(S.ph!=='g6t')return;const r=Math.ceil((S.endAt-Date.now())/1000);if(r<=0)return next();const c=el.querySelector('.clk');if(c)c.textContent=r},200);
 }
